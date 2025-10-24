@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>임계치 설정</title>
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+      body {
+         font-family: system-ui;
+         margin: 0;
+         padding: 0;
+      }
+   </style>
+</head>
+<body>
+   <div id="root"></div>
+
+   <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function App() {
+         const [criticalTemp, setCriticalTemp] = useState(45);
+
+         useEffect(() => {
+            // 로컬 스토리지에서 임계값 불러오기
+            const savedCritical = localStorage.getItem('criticalTemp');
+            if (savedCritical) {
+               setCriticalTemp(parseFloat(savedCritical));
+            }
+         }, []);
+
+         const handleSliderChange = (e) => {
+            const newValue = parseFloat(e.target.value);
+            setCriticalTemp(newValue);
+            // 로컬 스토리지에 저장
+            localStorage.setItem('criticalTemp', newValue);
+         };
+
+         const handleClose = () => {
+            // 메인 화면으로 돌아가기
+            window.location.href = 'index.html';
+         };
+
+         return (
+            <div className="flex flex-col bg-white">
+               <div className="self-stretch bg-white rounded-[20px]">
+                  <div className="self-stretch">
+                     <div className="self-stretch h-[183px]" style={{background: "linear-gradient(180deg, #69A1EA, #526891)"}}>
+                     </div>
+                     <div className="flex flex-col items-start self-stretch bg-[#AAAAAAE3]">
+                        <div className="flex flex-col items-end self-stretch mt-[35px] mb-4">
+                           <div className="flex items-start mr-9">
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/710ce630-6b99-4714-83b4-b063c6a7039c" 
+                                 className="w-[60px] h-[60px] mr-[124px] rounded-[20px] object-fill"
+                              />
+                              <button 
+                                 onClick={handleClose}
+                                 className="text-black text-2xl font-bold mt-[11px] bg-transparent border-0 cursor-pointer hover:text-red-600">
+                                 X
+                              </button>
+                           </div>
+                        </div>
+                        <div className="flex flex-col items-center self-stretch mb-1.5">
+                           <span className="text-white text-2xl font-bold">
+                              만덕이
+                           </span>
+                        </div>
+                        <div className="flex flex-col items-center self-stretch mb-[37px]">
+                           <span className="text-white text-base font-bold">
+                              상태 메시지
+                           </span>
+                        </div>
+                        <div className="flex items-start self-stretch mb-[26px] mx-2.5 gap-4">
+                           <button className="flex flex-1 flex-col items-center bg-[#F7F7F7] text-left py-1 gap-2 rounded-[20px] border-0 cursor-pointer"
+                              onClick={() => alert('Pressed!')}>
+                              <span className="text-[#FF3636] text-lg font-bold">
+                                 40°C
+                              </span>
+                              <span className="text-[#A9A9A9] text-base font-bold">
+                                 현재 온도
+                              </span>
+                           </button>
+                           <button className="flex flex-1 flex-col items-center bg-[#F7F7F7] text-left py-[5px] gap-2 rounded-[20px] border-0 cursor-pointer"
+                              onClick={() => alert('Pressed!')}>
+                              <span className="text-[#FF3636] text-base font-bold">
+                                 37°C
+                              </span>
+                              <span className="text-[#A9A9A9] text-base font-bold">
+                                 평균 온도
+                              </span>
+                           </button>
+                           <button className="flex flex-1 flex-col items-center bg-[#F7F7F7] text-left py-[5px] gap-2 rounded-[20px] border-0 cursor-pointer"
+                              onClick={() => alert('Pressed!')}>
+                              <span className="text-[#FF3636] text-base font-bold">
+                                 {criticalTemp}°C
+                              </span>
+                              <span className="text-[#A9A9A9] text-base font-bold">
+                                 임계 온도
+                              </span>
+                           </button>
+                        </div>
+                        <div className="flex flex-col items-center self-stretch mb-[43px]">
+                           <div className="flex items-start gap-[53px]">
+                              <button className="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-2.5 gap-2 rounded-[10px] border-0 cursor-pointer"
+                                 onClick={() => alert('Pressed!')}>
+                                 <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/6c12b02c-7eeb-4a63-9ab4-601a6f5dc7aa" 
+                                    className="w-[17px] h-5 rounded-[10px] object-fill"
+                                 />
+                                 <span className="text-white text-base font-bold">
+                                    목표 설정
+                                 </span>
+                              </button>
+                              <button className="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-[7px] gap-1 rounded-[10px] border-0 cursor-pointer"
+                                 onClick={() => alert('Pressed!')}>
+                                 <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/0728d919-6cb7-4e16-81ad-5da743859084" 
+                                    className="w-3 h-5 rounded-[10px] object-fill"
+                                 />
+                                 <span className="text-white text-base font-bold">
+                                    임계치 설정
+                                 </span>
+                              </button>
+                           </div>
+                        </div>
+                        <div className="flex flex-col items-start self-stretch relative mb-[174px] mx-[11px]">
+                           <div className="flex flex-col items-start bg-neutral-200 px-[19px] mb-[18px] rounded-[20px] w-full">
+                              <span className="text-black text-xl font-bold mt-2 mb-9">
+                                 임계치 설정
+                              </span>
+                           </div>
+                           <div className="self-stretch bg-neutral-200 absolute bottom-0 right-0 left-0 pt-4 pb-[15px] px-4 rounded-[20px]">
+                              <div className="flex flex-col items-center self-stretch gap-4">
+                                 <div className="flex items-center self-stretch gap-2">
+                                    <span className="text-white text-xl font-bold">
+                                       🌡️ {criticalTemp}°C
+                                    </span>
+                                 </div>
+                                 <div className="flex items-center self-stretch gap-3 w-full">
+                                    <span className="text-white text-sm font-bold">0°C</span>
+                                    <input
+                                       type="range"
+                                       min="0"
+                                       max="150"
+                                       step="1"
+                                       value={criticalTemp}
+                                       onChange={handleSliderChange}
+                                       className="flex-1 h-4 bg-gray-300 rounded-lg appearance-none cursor-pointer"
+                                       style={{
+                                          background: `linear-gradient(to right, #FF3636 0%, #FF3636 ${(criticalTemp/150)*100}%, #ddd ${(criticalTemp/150)*100}%, #ddd 100%)`
+                                       }}
+                                    />
+                                    <span className="text-white text-sm font-bold">150°C</span>
+                                 </div>
+                                 <div className="text-white text-sm text-center">
+                                    경고 알림: {criticalTemp - 10}°C | 강제 종료: {criticalTemp}°C
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                        <span className="text-black text-xl font-bold mb-[9px] ml-4">
+                           아이템
+                        </span>
+                        <div className="flex items-start self-stretch bg-[#F1F1F1] py-[19px] mb-12 mx-2.5 rounded-[20px]">
+                           <div className="flex flex-col shrink-0 items-start relative ml-10">
+                              <div className="flex flex-col items-center bg-[#6983B1] px-[26px]">
+                                 <span className="text-white text-base font-bold mt-11 mb-1">
+                                    에어컨
+                                 </span>
+                                 <span className="text-white text-base font-bold">
+                                    1개
+                                 </span>
+                              </div>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5e3ed9ac-99fe-4d3b-9f9b-e47289457f56" 
+                                 className="self-stretch h-[43px] absolute top-0 right-[26px] left-[26px] object-fill"
+                              />
+                           </div>
+                           <div className="flex-1 self-stretch">
+                           </div>
+                           <div className="flex flex-col shrink-0 items-start relative mr-[49px]">
+                              <div className="flex flex-col items-center bg-[#6983B1] px-[15px]">
+                                 <span className="text-white text-base font-bold mt-11 mb-1">
+                                    쿨러
+                                 </span>
+                                 <span className="text-white text-base font-bold">
+                                    1개
+                                 </span>
+                              </div>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/c1e1f412-fb86-4617-a0a6-ae8ed0ad3fb1" 
+                                 className="self-stretch h-[43px] absolute top-0 right-2 left-2 object-fill"
+                              />
+                           </div>
+                           <div className="flex flex-col shrink-0 items-start relative mr-7">
+                              <div className="flex flex-col items-center bg-[#6983B1] px-2">
+                                 <span className="text-white text-base font-bold mt-11 mb-1">
+                                    선풍기
+                                 </span>
+                                 <span className="text-white text-base font-bold">
+                                    1개
+                                 </span>
+                              </div>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/34109614-7c23-4500-9e3d-becc5a787bae" 
+                                 className="self-stretch h-[43px] absolute top-0 right-2 left-2 object-fill"
+                              />
+                           </div>
+                        </div>
+                        <div className="self-stretch bg-[#7C7C7C] h-[3px] mb-0.5 mx-[31px] rounded-sm">
+                        </div>
+                        <div className="flex justify-center items-center self-stretch bg-black py-0.5">
+                           <div className="flex flex-col shrink-0 items-start bg-[#00AEFFDE] pt-1.5 pb-[7px] px-[3px] mr-[29px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/ce47eaee-2100-4035-928c-37753af3bf83" 
+                                 className="w-[49px] h-[42px] rounded-[20px] object-fill"
+                              />
+                           </div>
+                           <img
+                              src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/7758f613-5a63-477a-8162-76a66c62138e" 
+                              className="w-[35px] h-[42px] mr-8 rounded-[20px] object-fill"
+                           />
+                           <img
+                              src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/cb630b9b-90aa-409b-9f90-16926fc26842" 
+                              className="w-10 h-[42px] mr-8 rounded-[20px] object-fill"
+                           />
+                           <img
+                              src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/12f3783b-972d-4445-b32f-74141e4de715" 
+                              className="w-[42px] h-[42px] mr-8 rounded-[20px] object-fill"
+                           />
+                           <img
+                              src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/948b810d-a0bf-433a-ba1a-06c72029bb26" 
+                              className="w-[41px] h-[42px] rounded-[20px] object-fill"
+                           />
+                        </div>
+                        <div className="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]">
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+   </script>
+</body>
+</html>

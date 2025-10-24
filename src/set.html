@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>설정</title>
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+      body {
+         font-family: system-ui;
+         margin: 0;
+         padding: 0;
+      }
+   </style>
+</head>
+<body>
+   <div id="root"></div>
+   
+   <script type="text/babel">
+      function App() {
+         const handleClose = () => {
+            // X 버튼 클릭 시 메인 화면으로 이동
+            window.location.href = '../index.html';
+         };
+
+         return (
+            <div className="flex flex-col bg-white">
+               <div className="self-stretch bg-white rounded-[20px]">
+                  <div className="flex flex-col items-end self-stretch mt-[25px] mb-[15px]">
+                     <div className="flex items-center justify-between py-1.5 px-[26px] w-full">
+                        <button 
+                           onClick={handleClose}
+                           className="cursor-pointer hover:opacity-70 text-black text-3xl font-bold">
+                           ×
+                        </button>
+                        <span className="text-black text-2xl font-bold flex-1 text-center mr-8">
+                           설정
+                        </span>
+                        <span className="text-[#5853EE] text-2xl font-bold cursor-pointer hover:opacity-70">
+                           완료
+                        </span>
+                     </div>
+                  </div>
+                  <div className="self-stretch bg-[#00000000] py-0.5 mb-0.5 rounded-[20px]">
+                     <div className="self-stretch bg-black h-0.5 mb-[31px]">
+                     </div>
+                     <div className="self-stretch relative px-0.5 mb-[33px] mx-[18px] rounded-[10px] border border-solid border-[#AAAAAAA8]">
+                        <div className="self-stretch bg-[#00000000] pt-3 pb-[15px] px-[19px] rounded-[10px]">
+                           <div className="flex justify-between items-center self-stretch mb-[21px]">
+                              <span className="text-black text-xl font-bold">
+                                 기능 설정
+                              </span>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/ce8cc26b-a4f4-4edc-987e-f7dad03d61b5" 
+                                 className="w-5 h-[30px] object-fill"
+                              />
+                           </div>
+                           <div className="flex justify-between items-center self-stretch mb-[25px]">
+                              <span className="text-black text-xl font-bold">
+                                 프로필
+                              </span>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/c685e65d-74b7-4ee4-a0b8-15bfa303036d" 
+                                 className="w-5 h-[30px] object-fill"
+                              />
+                           </div>
+                           <div className="flex justify-between items-center self-stretch mb-6">
+                              <span className="text-black text-xl font-bold">
+                                 알림
+                              </span>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/26dc47fc-ce32-442b-8993-ec34afc1e1c0" 
+                                 className="w-5 h-[30px] object-fill"
+                              />
+                           </div>
+                           <div className="flex justify-between items-center self-stretch mb-[23px]">
+                              <span className="text-black text-xl font-bold">
+                                 활동
+                              </span>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/40d827b4-3081-4b9f-8ffb-3c10e6f240eb" 
+                                 className="w-5 h-[30px] object-fill"
+                              />
+                           </div>
+                           <div className="flex justify-between items-center self-stretch">
+                              <span className="text-black text-xl font-bold">
+                                 개인정보 설정
+                              </span>
+                              <img
+                                 src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/9778159b-d0b5-4c16-b9a1-001da9da5044" 
+                                 className="w-5 h-[30px] object-fill"
+                              />
+                           </div>
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute top-[52px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute top-[106px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute bottom-[109px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute bottom-[54px] right-[1px] left-[1px]">
+                        </div>
+                     </div>
+                     <div className="self-stretch relative px-[3px] mb-[23px] mx-5 rounded-[10px] border border-solid border-[#AAAAAAA8]">
+                        <div className="self-stretch bg-[#00000000] h-[381px] rounded-[10px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute top-[52px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute top-[107px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute top-[162px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute bottom-[163px] right-[1px] left-[1px]">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute bottom-[108px] right-0.5 left-0.5">
+                        </div>
+                        <div className="self-stretch bg-[#AAAAAA] h-[1px] absolute bottom-[53px] right-0.5 left-0.5">
+                        </div>
+                     </div>
+                     <div className="self-stretch bg-[#7C7C7C] h-[3px] mx-[31px] rounded-sm">
+                     </div>
+                  </div>
+                  <div className="flex items-center self-stretch bg-black py-0.5 px-[37px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/cbfa9445-1b92-4fda-a630-3ccb665a8930" 
+                        className="flex-1 h-[42px] mr-8 rounded-[20px] object-fill"
+                     />
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/f58d77d6-d5bb-44fe-bc3b-8454702161c6" 
+                        className="w-[35px] h-[42px] mr-8 rounded-[20px] object-fill"
+                     />
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/76b93715-e61e-44e9-8ea7-902a84486e40" 
+                        className="w-10 h-[42px] mr-8 rounded-[20px] object-fill"
+                     />
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/bc051c5d-04c5-4863-8c6b-fb483b31ed71" 
+                        className="w-[42px] h-[42px] mr-6 rounded-[20px] object-fill"
+                     />
+                     <div className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/da875122-a6bf-4baf-98fc-aa85084bfed0" 
+                           className="w-[41px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                  </div>
+                  <div className="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]">
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+   </script>
+</body>
+</html>

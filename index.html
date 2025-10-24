@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>온도 제어 시스템</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: .5;
+            }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function App() {
+            const [isOn, setIsOn] = useState(false);
+            const [currentTemp, setCurrentTemp] = useState(40);
+            const [maxTemp, setMaxTemp] = useState(40);
+            const [criticalTemp, setCriticalTemp] = useState(45);
+            const [tempHistory, setTempHistory] = useState([40]);
+            const [timeLabels, setTimeLabels] = useState(['0초']);
+            const [selectedGoal, setSelectedGoal] = useState(null);
+            const alertShownAtCritical = useRef(false);
+            const chartRef = useRef(null);
+            const chartInstance = useRef(null);
+            const timeCounter = useRef(0);
+
+            // 로컬 스토리지에서 데이터 복원
+            useEffect(() => {
+                // 임계값 불러오기
+                const savedCritical = localStorage.getItem('criticalTemp');
+                if (savedCritical) {
+                    setCriticalTemp(parseFloat(savedCritical));
+                }
+
+                // 선택된 목표 불러오기
+                const savedGoal = localStorage.getItem('selectedGoal');
+                if (savedGoal) {
+                    setSelectedGoal(JSON.parse(savedGoal));
+                }
+
+                // 온도 상태 복원
+                const savedTemp = localStorage.getItem('currentTemp');
+                const savedIsOn = localStorage.getItem('isOn');
+                if (savedTemp) {
+                    setCurrentTemp(parseFloat(savedTemp));
+                }
+                if (savedIsOn) {
+                    setIsOn(savedIsOn === 'true');
+                }
+            }, []);
+
+            // 온도 상태 저장
+            useEffect(() => {
+                localStorage.setItem('currentTemp', currentTemp.toString());
+                localStorage.setItem('isOn', isOn.toString());
+            }, [currentTemp, isOn]);
+
+            // 차트 초기화
+            useEffect(() => {
+                if (chartRef.current) {
+                    const ctx = chartRef.current.getContext('2d');
+                    
+                    chartInstance.current = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: timeLabels,
+                            datasets: [{
+                                label: '온도 (°C)',
+                                data: tempHistory,
+                                borderColor: 'rgb(255, 54, 54)',
+                                backgroundColor: 'rgba(255, 54, 54, 0.1)',
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 4,
+                                pointHoverRadius: 6,
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: true,
+                                    position: 'top',
+                                    labels: {
+                                        font: {
+                                            size: 14,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return '온도: ' + context.parsed.y.toFixed(1) + '°C';
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    max: 110,
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.1)'
+                                    },
+                                    ticks: {
+                                        callback: function(value) {
+                                            return value + '°C';
+                                        },
+                                        font: {
+                                            size: 12,
+                                            weight: 'bold'
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: {
+                                        color: 'rgba(0, 0, 0, 0.1)'
+                                    },
+                                    ticks: {
+                                        maxRotation: 45,
+                                        minRotation: 45,
+                                        font: {
+                                            size: 10
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (chartInstance.current) {
+                        chartInstance.current.destroy();
+                    }
+                };
+            }, []);
+
+            // 차트 업데이트
+            useEffect(() => {
+                if (chartInstance.current) {
+                    chartInstance.current.data.labels = timeLabels;
+                    chartInstance.current.data.datasets[0].data = tempHistory;
+                    chartInstance.current.update('none'); // 애니메이션 없이 업데이트
+                }
+            }, [tempHistory, timeLabels]);
+
+            useEffect(() => {
+                const interval = setInterval(() => {
+                    setCurrentTemp(prevTemp => {
+                        let newTemp = prevTemp;
+                        
+                        if (isOn) {
+                            newTemp = prevTemp + 0.5;
+                        } else {
+                            newTemp = prevTemp - 0.3;
+                        }
+
+                        // 임계값 -10도 달성 시 경고 (한 번만)
+                        const warningTemp = criticalTemp - 10;
+                        if (newTemp >= warningTemp && !alertShownAtCritical.current) {
+                            alert(`⚠️ 경고: 온도가 ${warningTemp}°C에 도달했습니다! (임계값 -10°C)`);
+                            alertShownAtCritical.current = true;
+                        }
+
+                        // 경고 온도 아래로 내려가면 경고 플래그 리셋
+                        if (newTemp < warningTemp) {
+                            alertShownAtCritical.current = false;
+                        }
+
+                        // 임계값 달성 시 강제 종료
+                        if (newTemp >= criticalTemp) {
+                            alert(`🚨 위험: 온도가 ${criticalTemp}°C(임계값)에 도달했습니다! 시스템을 강제 종료합니다.`);
+                            setIsOn(false);
+                            return criticalTemp;
+                        }
+
+                        // 온도는 0도 이하로 내려가지 않음
+                        if (newTemp < 0) {
+                            return 0;
+                        }
+
+                        const roundedTemp = Math.round(newTemp * 10) / 10;
+                        
+                        // 최댓값 업데이트
+                        setMaxTemp(prev => Math.max(prev, roundedTemp));
+                        
+                        // 온도 기록 업데이트
+                        timeCounter.current += 1;
+                        setTempHistory(prev => {
+                            const newHistory = [...prev, roundedTemp];
+                            // 최대 60개 데이터만 유지 (1분)
+                            if (newHistory.length > 60) {
+                                return newHistory.slice(-60);
+                            }
+                            return newHistory;
+                        });
+                        
+                        setTimeLabels(prev => {
+                            const newLabels = [...prev, timeCounter.current + '초'];
+                            if (newLabels.length > 60) {
+                                return newLabels.slice(-60);
+                            }
+                            return newLabels;
+                        });
+
+                        return roundedTemp;
+                    });
+                }, 1000); // 1초마다 업데이트
+
+                return () => clearInterval(interval);
+            }, [isOn, criticalTemp]);
+
+            const togglePower = () => {
+                setIsOn(!isOn);
+            };
+
+            const handleCriticalSettingClick = () => {
+                // 임계치 설정 클릭 시 max.html로 이동
+                window.location.href = 'max.html';
+            };
+
+            const handleGoalClick = () => {
+                // 목표 설정 클릭 시 bbb.html로 이동
+                window.location.href = 'bbb.html';
+            };
+
+            const handleNoteClick = () => {
+                // 노트 버튼(집 옆) 클릭 시 mopo.html로 이동
+                window.location.href = 'mopo.html';
+            };
+
+            const handleFriendClick = () => {
+                // 사람 버튼 클릭 시 fried.html로 이동
+                window.location.href = 'fried.html';
+            };
+
+            const handleTrophyClick = () => {
+                // 트로피 버튼 클릭 시 평균 온도 저장 후 mopi.html로 이동
+                const avgTemp = calculateAvgTemp();
+                localStorage.setItem('myAvgTemp', avgTemp);
+                window.location.href = 'mopi.html';
+            };
+
+            const handleSettingClick = () => {
+                // 설정 버튼 클릭 시 set.html로 이동
+                window.location.href = 'src/set.html';
+            };
+
+            // 아이템 클릭 핸들러
+            const handleAirConditioner = () => {
+                // 에어컨 클릭 시 온도 20도 감소
+                setCurrentTemp(prevTemp => {
+                    const newTemp = Math.max(0, prevTemp - 20);
+                    return newTemp;
+                });
+            };
+
+            const handleCooler = () => {
+                // 쿨러 클릭 시 온도 10도 감소
+                setCurrentTemp(prevTemp => {
+                    const newTemp = Math.max(0, prevTemp - 10);
+                    return newTemp;
+                });
+            };
+
+            const handleFan = () => {
+                // 선풍기 클릭 시 온도 5도 감소
+                setCurrentTemp(prevTemp => {
+                    const newTemp = Math.max(0, prevTemp - 5);
+                    return newTemp;
+                });
+            };
+
+            // 평균 온도 계산
+            const calculateAvgTemp = () => {
+                if (tempHistory.length === 0) return 0;
+                const sum = tempHistory.reduce((acc, temp) => acc + temp, 0);
+                return (sum / tempHistory.length).toFixed(1);
+            };
+
+            return (
+                <div className="flex flex-col bg-white">
+                    <div className="flex flex-col items-start self-stretch bg-white rounded-[20px]">
+                        <div className="flex flex-col items-center self-stretch mb-[19px]" 
+                            style={{
+                                background: "linear-gradient(180deg, #69A1EA, #526891)"
+                            }}>
+                            <img
+                                src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/dbc60fe7-b47c-453a-b63d-ed2ffc8fb91f" 
+                                className="w-[60px] h-[60px] mt-9 mb-4 rounded-[20px] object-fill"
+                            />
+                            <span className="text-white text-2xl font-bold mb-1.5">
+                                홍길동
+                            </span>
+                            <span className="text-white text-base font-bold mb-[18px]">
+                                {selectedGoal ? `목표는 "${selectedGoal.text}" 입니다` : '목표를 설정해주세요'}
+                            </span>
+                        </div>
+                        
+                        {/* ON/OFF 토글 버튼 */}
+                        <div className="flex justify-center items-center self-stretch mb-5">
+                            <button 
+                                className={`flex items-center justify-center text-white text-xl font-bold py-3 px-8 rounded-[15px] border-0 transition-all cursor-pointer ${
+                                    isOn 
+                                        ? 'bg-[#FF3636] hover:bg-[#E02020]' 
+                                        : 'bg-[#4CAF50] hover:bg-[#45A049]'
+                                }`}
+                                onClick={togglePower}
+                            >
+                                {isOn ? "🔴 OFF (가열중)" : "🟢 ON (냉각중)"}
+                            </button>
+                            <span className="ml-4 text-lg font-bold">
+                                {isOn ? "📈 온도 상승 중 (+0.5°C/초)" : "📉 온도 하강 중 (-0.3°C/초)"}
+                            </span>
+                        </div>
+
+                        <div className="flex items-start self-stretch mb-[26px] mx-2.5 gap-[9px] rounded-[20px]">
+                            <div className="flex flex-1 flex-col">
+                                <div className="self-stretch bg-white h-14 rounded-[20px]"></div>
+                                <div className="flex flex-col justify-center items-center flex-1 bg-[#F1F1F1] py-3 mx-[7px] gap-2 rounded-[20px]">
+                                    <span className={`text-lg font-bold ${
+                                        currentTemp >= criticalTemp - 10 ? 'text-[#FF0000] animate-pulse' : 
+                                        currentTemp >= criticalTemp - 20 ? 'text-[#FF6B00]' : 
+                                        'text-[#FF3636]'
+                                    }`}>
+                                        {currentTemp.toFixed(1)}°C
+                                    </span>
+                                    <span className="text-[#A9A9A9] text-base font-bold">
+                                        현재 온도
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex flex-1 flex-col">
+                                <div className="self-stretch bg-white h-14 rounded-[20px]"></div>
+                                <div className="flex flex-col justify-center items-center flex-1 bg-[#F1F1F1] py-3 gap-2 rounded-[20px]">
+                                    <span className="text-[#FF3636] text-base font-bold">
+                                        {calculateAvgTemp()}°C
+                                    </span>
+                                    <span className="text-[#A9A9A9] text-base font-bold">
+                                        평균 온도
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex flex-1 flex-col">
+                                <div className="self-stretch bg-white h-14 rounded-[20px]"></div>
+                                <button className="flex flex-col justify-center items-center flex-1 bg-[#F1F1F1] py-3 gap-2 rounded-[20px] border-0 cursor-pointer"
+                                    onClick={handleCriticalSettingClick}>
+                                    <span className="text-[#FF3636] text-base font-bold">
+                                        {criticalTemp}°C
+                                    </span>
+                                    <span className="text-[#A9A9A9] text-base font-bold">
+                                        임계 온도
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                        <div className="flex flex-col items-center self-stretch mb-[31px]">
+                            <div className="flex items-start gap-[53px]">
+                                <button className="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-2.5 gap-2 rounded-[10px] border-0 cursor-pointer"
+                                    onClick={handleGoalClick}>
+                                    <img
+                                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/e9964581-b9d8-4a55-ae37-6b1e72e1cee4" 
+                                        className="w-[17px] h-5 rounded-[10px] object-fill"
+                                    />
+                                    <span className="text-white text-base font-bold">
+                                        목표 설정
+                                    </span>
+                                </button>
+                                <button className="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-[7px] gap-1 rounded-[10px] border-0 cursor-pointer"
+                                    onClick={handleCriticalSettingClick}>
+                                    <img
+                                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/4e15548c-afc8-4bc7-9bc0-0e404aeb1c0c" 
+                                        className="w-3 h-5 rounded-[10px] object-fill"
+                                    />
+                                    <span className="text-white text-base font-bold">
+                                        임계치 설정
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                        <span className="text-black text-xl font-bold mb-1.5 ml-[15px]">
+                            일주일간 온도 변화
+                        </span>
+                        <div className="flex flex-col items-center self-stretch bg-[#F1F1F1] mb-[35px] mx-[9px] p-4 rounded-[20px]">
+                            <div style={{ width: '100%', height: '250px' }}>
+                                <canvas ref={chartRef}></canvas>
+                            </div>
+                        </div>
+                        <span className="text-black text-xl font-bold mb-[9px] ml-[15px]">
+                            아이템
+                        </span>
+                        <div className="flex items-start self-stretch bg-[#F1F1F1] py-[7px] px-2 mb-[45px] mx-[9px] rounded-[20px]">
+                            <div 
+                                onClick={handleAirConditioner}
+                                className="cursor-pointer hover:opacity-80 flex flex-col shrink-0 items-center pt-[11px] pb-[13px] px-[58px] mr-[7px] rounded-[20px]" 
+                                style={{
+                                    background: "linear-gradient(180deg, #69A1EA, #526891)"
+                                }}>
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/94c755dd-4b10-488c-9f07-136219cba32e" 
+                                    className="w-[43px] h-[43px] mb-0.5 object-fill"
+                                />
+                                <span className="text-white text-base font-bold mb-1">
+                                    에어컨
+                                </span>
+                                <span className="text-white text-base font-bold">
+                                    1개
+                                </span>
+                            </div>
+                            <div 
+                                onClick={handleCooler}
+                                className="cursor-pointer hover:opacity-80 flex flex-col shrink-0 items-center pt-[11px] pb-[13px] px-7 mr-2 rounded-[20px]" 
+                                style={{
+                                    background: "linear-gradient(180deg, #69A1EA, #526891)"
+                                }}>
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/39917d39-809b-4b85-b2ed-4bdd4eda25ef" 
+                                    className="w-[43px] h-[43px] mb-0.5 object-fill"
+                                />
+                                <span className="text-white text-base font-bold mb-1">
+                                    쿨러
+                                </span>
+                                <span className="text-white text-base font-bold">
+                                    1개
+                                </span>
+                            </div>
+                            <div 
+                                onClick={handleFan}
+                                className="cursor-pointer hover:opacity-80 flex flex-col shrink-0 items-center pt-[11px] pb-[13px] px-7 rounded-[20px]" 
+                                style={{
+                                    background: "linear-gradient(180deg, #69A1EA, #526891)"
+                                }}>
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/fe87f3ce-93b4-4801-85ca-b2068bb05d91" 
+                                    className="w-[43px] h-[43px] mb-0.5 object-fill"
+                                />
+                                <span className="text-white text-base font-bold mb-1">
+                                    선풍기
+                                </span>
+                                <span className="text-white text-base font-bold">
+                                    1개
+                                </span>
+                            </div>
+                        </div>
+                        <div className="self-stretch bg-[#7C7C7C] h-[3px] mb-0.5 mx-[31px] rounded-sm"></div>
+                        <div className="flex justify-center items-center self-stretch bg-black py-0.5">
+                            <div className="flex flex-col shrink-0 items-start bg-[#00AEFFDE] pt-1.5 pb-[7px] px-[3px] mr-[29px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/66efb0d8-d56b-42d5-b7db-fe5258675328" 
+                                    className="w-[49px] h-[42px] rounded-[20px] object-fill"
+                                />
+                            </div>
+                            <div
+                                onClick={handleNoteClick}
+                                className="cursor-pointer hover:opacity-80 mr-8">
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/6e1c358c-cc95-4cfd-9554-17f7fc235fd0" 
+                                    className="w-[35px] h-[42px] rounded-[20px] object-fill"
+                                />
+                            </div>
+                            <div
+                                onClick={handleTrophyClick}
+                                className="cursor-pointer hover:opacity-80 mr-8">
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/99ea7f1e-79e8-4b08-ad05-4af8f143f090" 
+                                    className="w-10 h-[42px] rounded-[20px] object-fill"
+                                />
+                            </div>
+                            <div
+                                onClick={handleFriendClick}
+                                className="cursor-pointer hover:opacity-80">
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/9afde94f-18d5-45f6-8b46-053247c1486c" 
+                                    className="w-[42px] h-[42px] mr-8 rounded-[20px] object-fill"
+                                />
+                            </div>
+                            <div
+                                onClick={handleSettingClick}
+                                className="cursor-pointer hover:opacity-80">
+                                <img
+                                    src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/a407b0c3-ec54-431a-bcf8-54705cbd02fa" 
+                                    className="w-[41px] h-[42px] rounded-[20px] object-fill"
+                                />
+                            </div>
+                        </div>
+                        <div className="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]"></div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

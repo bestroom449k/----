@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>랭킹</title>
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+      body {
+         font-family: system-ui;
+         margin: 0;
+         padding: 0;
+      }
+   </style>
+</head>
+<body>
+   <div id="root"></div>
+
+   <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function App() {
+         const [rankings, setRankings] = useState([]);
+
+         useEffect(() => {
+            // 내 평균 온도 가져오기
+            const myAvgTemp = parseFloat(localStorage.getItem('myAvgTemp')) || 40;
+
+            // 친구들의 평균 온도 (fried.html과 동일한 친구 목록)
+            const friends = [
+               { id: 1, name: "김민준", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 2, name: "이서윤", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 3, name: "박지훈", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 4, name: "최수아", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 5, name: "정예준", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 6, name: "강하은", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 7, name: "조시우", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 8, name: "윤서준", avgTemp: Math.floor(Math.random() * 21) + 30 }
+            ];
+
+            // 자신 추가
+            const allUsers = [
+               ...friends,
+               { id: 'me', name: "홍길동 (나)", avgTemp: parseFloat(myAvgTemp), isMe: true }
+            ];
+
+            // 평균 온도가 낮을수록 순위가 높음 (오름차순 정렬)
+            const sorted = allUsers.sort((a, b) => a.avgTemp - b.avgTemp);
+
+            setRankings(sorted);
+         }, []);
+
+         const handleClose = () => {
+            window.location.href = 'index.html';
+         };
+
+         const handleHomeClick = () => {
+            window.location.href = 'mopo.html';
+         };
+
+         const handleFriendClick = () => {
+            window.location.href = 'fried.html';
+         };
+
+         const getRankIcon = (rank) => {
+            if (rank === 1) return "🥇";
+            if (rank === 2) return "🥈";
+            if (rank === 3) return "🥉";
+            return rank;
+         };
+
+         return (
+            <div className="flex flex-col bg-white min-h-screen">
+               <div className="flex flex-col items-start self-stretch bg-white rounded-[20px]">
+                  <div className="flex flex-col items-end self-stretch pt-[23px] pb-6 pr-5 mb-[15px] rounded-[20px]" 
+                     style={{background: "linear-gradient(180deg, #69A1EA, #526891)"}}>
+                     <button 
+                        onClick={handleClose}
+                        className="text-white text-2xl font-bold bg-transparent border-0 cursor-pointer hover:text-red-400 mb-4">
+                        ✕
+                     </button>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/99ea7f1e-79e8-4b08-ad05-4af8f143f090" 
+                        className="w-[133px] h-[133px] rounded-[20px] object-fill"
+                     />
+                  </div>
+                  <span className="text-black text-xl font-bold mb-[30px] ml-[19px]">
+                     🏆 온도 관리 랭킹 (낮을수록 우수)
+                  </span>
+                  <div className="self-stretch px-4">
+                     {rankings.map((user, index) => (
+                        <div 
+                           key={user.id}
+                           className={`flex items-center justify-between self-stretch py-4 px-5 mb-3 rounded-[20px] transition-all ${
+                              user.isMe 
+                                 ? 'bg-[#69A1EA] border-4 border-[#526891]' 
+                                 : 'bg-[#F1F1F1] hover:bg-[#E0E0E0]'
+                           }`}>
+                           <div className="flex items-center flex-1">
+                              <span className={`text-2xl font-bold mr-4 min-w-[50px] ${
+                                 user.isMe ? 'text-white' : 'text-black'
+                              }`}>
+                                 {getRankIcon(index + 1)}
+                              </span>
+                              <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg mr-4 ${
+                                 user.isMe 
+                                    ? 'bg-white text-[#69A1EA]' 
+                                    : 'bg-[#69A1EA] text-white'
+                              }`}>
+                                 {user.name.charAt(0)}
+                              </div>
+                              <span className={`text-lg font-semibold ${
+                                 user.isMe ? 'text-white' : 'text-black'
+                              }`}>
+                                 {user.name}
+                              </span>
+                           </div>
+                           <div className="flex items-center">
+                              <span className={`text-sm mr-2 ${
+                                 user.isMe ? 'text-white' : 'text-gray-600'
+                              }`}>평균</span>
+                              <span className={`text-xl font-bold ${
+                                 user.isMe 
+                                    ? 'text-white' 
+                                    : user.avgTemp >= 45 ? 'text-red-500' : 
+                                      user.avgTemp >= 40 ? 'text-orange-500' : 
+                                      'text-green-500'
+                              }`}>
+                                 {user.avgTemp}°C
+                              </span>
+                           </div>
+                        </div>
+                     ))}
+                  </div>
+                  
+                  <div className="self-stretch bg-[#7C7C7C] h-[3px] mb-0.5 mx-[31px] rounded-sm mt-[40px]">
+                  </div>
+                  <div className="flex items-center self-stretch bg-black py-0.5 px-[34px]">
+                     <div 
+                        onClick={handleHomeClick}
+                        className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[18px] rounded-[10px] border-2 border-solid border-[#0936FF] cursor-pointer hover:bg-[#0099DD]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/c5e44af0-0de7-47e3-a1ac-0b1eb7bdbce2" 
+                           className="w-[49px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <div className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[23px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/150b9371-e94f-4c3b-8ad9-ea2a942736f1" 
+                           className="w-[35px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <div className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[23px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/0222a0b7-4e30-482a-b4fe-7ddb522430f3" 
+                           className="w-10 h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <div
+                        onClick={handleFriendClick}
+                        className="cursor-pointer hover:opacity-80">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/fe24ae1b-09d9-4d4f-a5ef-350e282ce7bb" 
+                           className="w-[42px] h-[42px] mr-8 rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/44acf53b-2ab6-40ab-9a2d-99adf3c6d43a" 
+                        className="w-[41px] h-[42px] rounded-[20px] object-fill"
+                     />
+                  </div>
+                  <div className="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]">
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+   </script>
+</body>
+</html>
+<body>
+      <div class="flex flex-col bg-white">
+      <div class="flex flex-col items-start self-stretch bg-white rounded-[20px]">
+         <div class="self-stretch mb-[22px] mx-[1px]" style="background: linear-gradient(180deg, #69A1EA, #526891)">
+            <div class="flex flex-col items-end self-stretch mt-[39px] mb-4">
+               <div class="flex items-start mr-[37px]">
+                  <img
+                     src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/9ba660b1-8e01-4b2e-9f4c-779b872a64a3" 
+                     class="w-[60px] h-[60px] mr-[121px] rounded-[20px] object-fill"
+                  />
+                  <span class="text-black text-2xl font-bold" >
+                     X
+                  </span>
+               </div>
+            </div>
+            <div class="flex flex-col items-center self-stretch mb-1.5">
+               <span class="text-white text-2xl font-bold" >
+                  만덕이
+               </span>
+            </div>
+            <div class="flex flex-col items-center self-stretch mb-[15px]">
+               <span class="text-white text-base font-bold" >
+                  상태 메시지
+               </span>
+            </div>
+         </div>
+         <div class="flex items-start self-stretch mb-[26px] mx-3.5 gap-[9px]">
+            <button class="flex flex-1 flex-col items-center bg-[#F1F1F1] text-left py-1 gap-2 rounded-[20px] border-0"
+               onclick="alert('Pressed!')"}>
+               <span class="text-[#FF3636] text-lg font-bold" >
+                  40°C
+               </span>
+               <span class="text-[#A9A9A9] text-base font-bold" >
+                  현재 온도
+               </span>
+            </button>
+            <button class="flex flex-1 flex-col items-center bg-[#F1F1F1] text-left py-[5px] gap-2 rounded-[20px] border-0"
+               onclick="alert('Pressed!')"}>
+               <span class="text-[#FF3636] text-base font-bold" >
+                  37°C
+               </span>
+               <span class="text-[#A9A9A9] text-base font-bold" >
+                  평균 온도
+               </span>
+            </button>
+            <button class="flex flex-1 flex-col items-center bg-[#F1F1F1] text-left py-[5px] gap-2 rounded-[20px] border-0"
+               onclick="alert('Pressed!')"}>
+               <span class="text-[#FF3636] text-base font-bold" >
+                  45°C
+               </span>
+               <span class="text-[#A9A9A9] text-base font-bold" >
+                  임계 온도
+               </span>
+            </button>
+         </div>
+         <div class="flex flex-col items-center self-stretch mb-10">
+            <div class="flex items-start gap-[53px]">
+               <button class="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-2.5 gap-2 rounded-[10px] border-0"
+                  onclick="alert('Pressed!')"}>
+                  <img
+                     src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/88d1ddb1-2c2a-4091-9bce-c8f36f7fa261" 
+                     class="w-[17px] h-5 rounded-[10px] object-fill"
+                  />
+                  <span class="text-white text-base font-bold" >
+                     목표 설정
+                  </span>
+               </button>
+               <button class="flex shrink-0 items-start bg-[#526891BF] text-left py-1 px-[7px] gap-1 rounded-[10px] border-0"
+                  onclick="alert('Pressed!')"}>
+                  <img
+                     src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/785384b3-badb-4f18-a126-e67319bda38c" 
+                     class="w-3 h-5 rounded-[10px] object-fill"
+                  />
+                  <span class="text-white text-base font-bold" >
+                     임계치 설정
+                  </span>
+               </button>
+            </div>
+         </div>
+         <div class="flex flex-col items-start self-stretch mb-4 mx-[9px]">
+            <div class="flex flex-col items-start bg-[#D9D9D9] px-[23px] rounded-[20px]">
+               <span class="text-black text-xl font-bold mt-[7px] mb-12" >
+                  목표 설정
+               </span>
+            </div>
+            <div class="flex flex-col self-stretch bg-[#D9D9D9] py-[30px] px-[42px] gap-6 rounded-[20px]">
+               <div class="flex justify-between items-start self-stretch">
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[21px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/d79d66da-48b4-4318-927a-1d9c937d92c3" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-0.5" >
+                        3일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/5b9b74fb-0608-4b2f-9a67-9dddd3325600" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[22px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/208d3ed6-6cd8-414e-a71d-8a1c39bddb75" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-0.5" >
+                        7일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/ad28aa8f-2fb4-4b00-bfe2-4d2b01cb276a" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[21px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/8afdd438-9a10-470f-bf8c-71cfa1d88cf1" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-[1px]" >
+                        14일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/13ce9f93-7c56-448d-a0eb-1ce2c6cd1d3f" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+               </div>
+               <div class="flex justify-between items-start self-stretch">
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[22px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/69a8b120-7595-42f9-9583-183cab6280db" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-0.5" >
+                        21일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/1b65d2b8-718b-439b-95a8-8b1023093605" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[22px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/604a77e9-58f8-473e-9426-f651a7f1fcd4" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-0.5" >
+                        30일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/ee8d4719-d3b8-4a9f-b993-7e05c31de537" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+                  <div class="flex flex-col shrink-0 items-center bg-white pt-0.5 pb-1 px-[21px] rounded-[10px]">
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/b2f69bbc-9971-4aec-9a8a-0e60a51d1b81" 
+                        class="w-[17px] h-[19px] mb-1 object-fill"
+                     />
+                     <span class="text-black text-base font-bold mb-0.5" >
+                        50일
+                     </span>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/e62aa50b-f0cd-4da8-b256-04b4d5502c84" 
+                        class="w-[18px] h-5 object-fill"
+                     />
+                  </div>
+               </div>
+            </div>
+         </div>
+         <span class="text-black text-xl font-bold mb-[9px] ml-[15px]" >
+            아이템
+         </span>
+         <div class="flex items-start self-stretch bg-[#F1F1F1] py-[7px] px-2 mb-[42px] mx-[9px] rounded-[20px]">
+            <div class="flex flex-1 flex-col items-center bg-[#6983B1] relative pt-3 pb-[13px] mr-[7px] rounded-[20px]">
+               <div class="flex flex-col items-center bg-[#6983B1] px-[26px]">
+                  <span class="text-white text-base font-bold mt-11 mb-1" >
+                     에어컨
+                  </span>
+                  <span class="text-white text-base font-bold" >
+                     1개
+                  </span>
+               </div>
+               <img
+                  src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/7cf90be0-4c41-45e2-8035-925a2e0b97b5" 
+                  class="self-stretch h-[43px] absolute top-[11px] right-[58px] left-[58px] object-fill"
+               />
+            </div>
+            <div class="flex flex-col shrink-0 items-start bg-[#6983B1] relative pt-3 pb-[13px] px-5 mr-2 rounded-[20px]">
+               <div class="flex flex-col items-center bg-[#6983B1] px-[15px]">
+                  <span class="text-white text-base font-bold mt-11 mb-1" >
+                     쿨러
+                  </span>
+                  <span class="text-white text-base font-bold" >
+                     1개
+                  </span>
+               </div>
+               <img
+                  src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/74571ddd-154c-4b4b-9e9f-e085cfb9f8ab" 
+                  class="self-stretch h-[43px] absolute top-[11px] right-7 left-7 object-fill"
+               />
+            </div>
+            <div class="flex flex-col shrink-0 items-start bg-[#6983B1] relative pt-3 pb-[13px] px-5 rounded-[20px]">
+               <div class="flex flex-col items-center bg-[#6983B1] px-2">
+                  <span class="text-white text-base font-bold mt-11 mb-1" >
+                     선풍기
+                  </span>
+                  <span class="text-white text-base font-bold" >
+                     1개
+                  </span>
+               </div>
+               <img
+                  src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/7f4c360b-914a-4214-a9bc-99f47fb63c6a" 
+                  class="self-stretch h-[43px] absolute top-[11px] right-7 left-7 object-fill"
+               />
+            </div>
+         </div>
+         <div class="self-stretch bg-[#7C7C7C] h-[3px] mb-0.5 mx-[31px] rounded-sm">
+         </div>
+         <div class="flex justify-center items-center self-stretch bg-black py-0.5">
+            <div class="flex flex-col shrink-0 items-start bg-[#00AEFFDE] pt-1.5 pb-[7px] px-[3px] mr-[29px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+               <img
+                  src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/d5770295-0631-4204-9479-ad5546dd9fd6" 
+                  class="w-[49px] h-[42px] rounded-[20px] object-fill"
+               />
+            </div>
+            <img
+               src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/bfa5adff-db34-4567-82b6-9f576fd2a82d" 
+               class="w-[35px] h-[42px] mr-8 rounded-[20px] object-fill"
+            />
+            <img
+               src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/9b2095d2-d655-4e16-b20c-04582412409c" 
+               class="w-10 h-[42px] mr-8 rounded-[20px] object-fill"
+            />
+            <img
+               src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/157f65b7-08e8-4f39-94ee-4507449b74db" 
+               class="w-[42px] h-[42px] mr-8 rounded-[20px] object-fill"
+            />
+            <img
+               src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/c3e1ccf8-bb3c-4064-be3a-1e9cc65b52a8" 
+               class="w-[41px] h-[42px] rounded-[20px] object-fill"
+            />
+         </div>
+         <div class="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]">
+         </div>
+      </div>
+   </div>
+</body>
+</html>

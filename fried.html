@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>친구 목록</title>
+   <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <style>
+      body {
+         font-family: system-ui;
+         margin: 0;
+         padding: 0;
+      }
+   </style>
+</head>
+<body>
+   <div id="root"></div>
+
+   <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function App() {
+         const [friends, setFriends] = useState([]);
+
+         useEffect(() => {
+            // 친구 목록 생성 (랜덤 평균 온도 포함)
+            const friendList = [
+               { id: 1, name: "김민준", avgTemp: Math.floor(Math.random() * 21) + 30 }, // 30-50°C
+               { id: 2, name: "이서윤", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 3, name: "박지훈", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 4, name: "최수아", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 5, name: "정예준", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 6, name: "강하은", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 7, name: "조시우", avgTemp: Math.floor(Math.random() * 21) + 30 },
+               { id: 8, name: "윤서준", avgTemp: Math.floor(Math.random() * 21) + 30 }
+            ];
+            setFriends(friendList);
+         }, []);
+
+         const handleClose = () => {
+            window.location.href = 'index.html';
+         };
+
+         const handleHomeClick = () => {
+            window.location.href = 'mopo.html';
+         };
+
+         return (
+            <div className="flex flex-col bg-white min-h-screen">
+               <div className="flex flex-col items-start self-stretch bg-white rounded-[20px]">
+                  <div className="flex flex-col items-end self-stretch pt-[23px] pb-6 pr-5 mb-[15px] rounded-[20px]" 
+                     style={{background: "linear-gradient(180deg, #69A1EA, #526891)"}}>
+                     <button 
+                        onClick={handleClose}
+                        className="text-white text-2xl font-bold bg-transparent border-0 cursor-pointer hover:text-red-400 mb-4">
+                        ✕
+                     </button>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/fe24ae1b-09d9-4d4f-a5ef-350e282ce7bb" 
+                        className="w-[133px] h-[133px] rounded-[20px] object-fill"
+                     />
+                  </div>
+                  <span className="text-black text-xl font-bold mb-[30px] ml-[19px]">
+                     친구 목록
+                  </span>
+                  <div className="self-stretch px-4">
+                     {friends.map((friend) => (
+                        <div 
+                           key={friend.id}
+                           className="flex items-center justify-between self-stretch py-4 px-5 mb-3 rounded-[20px] bg-[#F1F1F1] hover:bg-[#E0E0E0] transition-all">
+                           <div className="flex items-center">
+                              <div className="w-12 h-12 rounded-full bg-[#69A1EA] flex items-center justify-center text-white font-bold text-lg mr-4">
+                                 {friend.name.charAt(0)}
+                              </div>
+                              <span className="text-lg font-semibold text-black">
+                                 {friend.name}
+                              </span>
+                           </div>
+                           <div className="flex items-center">
+                              <span className="text-sm text-gray-600 mr-2">평균 온도</span>
+                              <span className={`text-xl font-bold ${
+                                 friend.avgTemp >= 45 ? 'text-red-500' : 
+                                 friend.avgTemp >= 40 ? 'text-orange-500' : 
+                                 'text-green-500'
+                              }`}>
+                                 {friend.avgTemp}°C
+                              </span>
+                           </div>
+                        </div>
+                     ))}
+                  </div>
+                  
+                  <div className="self-stretch bg-[#7C7C7C] h-[3px] mb-0.5 mx-[31px] rounded-sm mt-[40px]">
+                  </div>
+                  <div className="flex items-center self-stretch bg-black py-0.5 px-[34px]">
+                     <div 
+                        onClick={handleHomeClick}
+                        className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[18px] rounded-[10px] border-2 border-solid border-[#0936FF] cursor-pointer hover:bg-[#0099DD]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/c5e44af0-0de7-47e3-a1ac-0b1eb7bdbce2" 
+                           className="w-[49px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <div className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[23px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/150b9371-e94f-4c3b-8ad9-ea2a942736f1" 
+                           className="w-[35px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/0222a0b7-4e30-482a-b4fe-7ddb522430f3" 
+                        className="w-10 h-[42px] mr-8 rounded-[20px] object-fill"
+                     />
+                     <div className="flex flex-1 flex-col items-center bg-[#00AEFFDE] pt-1.5 pb-[7px] mr-[23px] rounded-[10px] border-2 border-solid border-[#0936FF]">
+                        <img
+                           src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/fe24ae1b-09d9-4d4f-a5ef-350e282ce7bb" 
+                           className="w-[42px] h-[42px] rounded-[20px] object-fill"
+                        />
+                     </div>
+                     <img
+                        src="https://figma-alpha-api.s3.us-west-2.amazonaws.com/images/44acf53b-2ab6-40ab-9a2d-99adf3c6d43a" 
+                        className="w-[41px] h-[42px] rounded-[20px] object-fill"
+                     />
+                  </div>
+                  <div className="self-stretch bg-black h-[34px] rounded-br-[20px] rounded-bl-[20px]">
+                  </div>
+               </div>
+            </div>
+         );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+   </script>
+</body>
+</html>
