@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: temperature-control-app
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    volumes:
+      # 개발 중 실시간 변경사항 반영 (선택사항)
+      - ./index.html:/usr/share/nginx/html/index.html
+      - ./bbb.html:/usr/share/nginx/html/bbb.html
+      - ./mopo.html:/usr/share/nginx/html/mopo.html
+      - ./max.html:/usr/share/nginx/html/max.html
+      - ./fried.html:/usr/share/nginx/html/fried.html
+      - ./mopi.html:/usr/share/nginx/html/mopi.html
+      - ./qest.html:/usr/share/nginx/html/qest.html
+      - ./src:/usr/share/nginx/html/src

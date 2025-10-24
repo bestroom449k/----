@@ -1,0 +1,31 @@
+# Docker 관련 파일
+.dockerignore
+
+# Node 모듈
+node_modules/
+
+# Git 관련
+.git/
+.gitignore
+
+# 문서
+*.md
+!README.md
+
+# 로그
+*.log
+
+# 개발 관련
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS 관련
+.DS_Store
+Thumbs.db
+
+# 임시 파일
+*.tmp
+*.temp
